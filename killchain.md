@@ -1,104 +1,226 @@
-“Kill Chain” is used to describe the methodology/path attackers such as hackers or APTs use to approach and intrude a target.
-. Threat modelling is about identifying risk and essentially boils down to:
+# Unified Kill Chain (UKC) Notes
 
-Identifying what systems and applications need to be secured and what function they serve in the environment. For example, is the system critical to normal operations, and is a system holding sensitive information like payment info or addresses?
-Assessing what vulnerabilities and weaknesses these systems and applications may have and how they could be potentially exploited
-Creating a plan of action to secure these systems and applications from the vulnerabilities highlighted
-Putting in policies to prevent these vulnerabilities from occurring again where possible (for example, implementing a software development life cycle (SDLC) for an application or training employees on phishing awareness).
-Benefits of the Unified Kill Chain (UKC) Framework	How do Other Frameworks Compare?
-Modern (released in 2017, updated in 2022).	Some frameworks, such as MITRE’s were released in 2013, when the cybersecurity landscape was very different.
-The UKC is extremely detailed (18 phases).	Other frameworks often have a small handful of phases.
-The UKC covers an entire attack - from reconnaissance, exploitation, post-exploitation and includes identifying an attacker's motivation.	Other frameworks cover a limited amount of phases.
-The UKC highlights a much more realistic attack scenario. Various stages will often re-occur. For example, after exploiting a machine, an attacker will begin reconnaissance to pivot another system.	Other frameworks do not account for the fact that an attacker will go back and forth between the various phases during an attack.
-Reconnaissance (MITRE Tactic TA0043)
+Notes on kill chains, threat modelling, and the phases of the Unified Kill Chain, mapped to MITRE ATT&CK tactics.
 
-This phase of the UKC describes techniques that an adversary employs to gather information relating to their target. This can be achieved through means of passive and active reconnaissance. The information gathered during this phase is used all throughout the later stages of the UKC (such as the initial foothold).
+## Table of Contents
 
-Information gathered from this phase can include:
+- [What is a Kill Chain?](#what-is-a-kill-chain)
+- [Threat Modelling](#threat-modelling)
+- [Why the UKC?](#why-the-ukc)
+- [UKC Overview](#ukc-overview)
+- [Phase 1: In (Initial Foothold)](#phase-1-in-initial-foothold)
+- [Phase 2: Through (Network Propagation)](#phase-2-through-network-propagation)
+- [Phase 3: Out (Action on Objectives)](#phase-3-out-action-on-objectives)
 
-Discovering what systems and services are running on the target, this is beneficial information in the weaponisation and exploitation phases of this section.
-Finding contact lists or lists of employees that can be impersonated or used in either a social engineering or phishing attack.
-Looking for potential credentials that may be of use in later stages,  such as pivoting or initial access.
-Understanding the network topology and other networked systems can be used to pivot too. 
-Weaponization (MITRE Tactic TA0001)
+---
 
-This phase of the UKC describes the adversary setting up the necessary infrastructure to perform the attack. For example, this could be setting up a command and control server, or a system capable of catching reverse shells and delivering payloads to the system.
+## What is a Kill Chain?
 
-Social Engineering (MITRE Tactic TA0001)
+A **"Kill Chain"** describes the methodology/path attackers (hackers, APTs) use to approach and intrude on a target.
 
-This phase of the UKC describes techniques that an adversary can employ to manipulate employees to perform actions that will aid in the adversaries attack. For example, a social engineering attack could include:
+## Threat Modelling
 
-Getting a user to open a malicious attachment in a phishing email.
-Impersonating a web page and having the user enter their credentials.
-Calling or visiting the target and impersonating a user (for example, requesting a password reset) or being able to gain access to areas of a site that the attacker would not previously be capable of (for example, impersonating a utility engineer).
-Exploitation (MITRE Tactic TA0002)
+Threat modelling is about **identifying risk**. It boils down to:
 
-This phase of the UKC describes how an attacker takes advantage of weaknesses or vulnerabilities present in a system. The UKC defines "Exploitation" as abuse of vulnerabilities to perform code execution. For example:
+1. **Identify** what systems and applications need securing and what function they serve.
+   - Is the system critical to normal operations?
+   - Does it hold sensitive info like payment details or addresses?
+2. **Assess** what vulnerabilities and weaknesses they may have and how they could be exploited.
+3. **Plan** actions to secure them against the vulnerabilities found.
+4. **Put policies in place** to stop these vulnerabilities happening again where possible (e.g. an SDLC for an application, or phishing awareness training for employees).
 
-Uploading and executing a reverse shell to a web application.
-Interfering with an automated script on the system to execute code.
-Abusing a web application vulnerability to execute code on the system it is running on.
-Persistence (MITRE Tactic TA0003)
+---
 
-This phase of the UKC is rather short and simple. Specifically, this phase of the UKC describes the techniques an adversary uses to maintain access to a system they have gained an initial foothold on. For example:
+## Why the UKC?
 
-Creating a service on the target system that will allow the attacker to regain access.
-Adding the target system to a Command & Control server where commands can be executed remotely at any time.
-Leaving other forms of backdoors that execute when a certain action occurs on the system (i.e. a reverse shell will execute when a system administrator logs in).
-Defence Evasion (MITRE Tactic TA0005)
+| Benefits of the UKC | How other frameworks compare |
+|---|---|
+| **Modern**: released in 2017, updated in 2022 | Some, like MITRE's, were released in 2013 when the landscape was very different |
+| **Extremely detailed**: 18 phases | Others often have only a handful of phases |
+| **Covers an entire attack**: recon, exploitation, post-exploitation, and the attacker's motivation | Others cover a limited set of phases |
+| **Realistic**: stages often re-occur (e.g. after exploiting a machine, the attacker does recon again to pivot) | Others don't account for attackers going back and forth between phases |
 
-The "Defence Evasion" section of the UKC is one of the more valuable phases of the UKC. This phase specifically is used to understand the techniques an adversary uses to evade defensive measures put in place in the system or network. For example, this could be:
+---
 
-Web application firewalls.
-Network firewalls.
-Anti-virus systems on the lab machine.
-Intrusion detection systems.
-This phase is valuable when analysing an attack as it helps form a response and better yet - gives the defensive team information on how they can improve their defence systems in the future.
+## UKC Overview
 
-Command & Control (MITRE Tactic TA0011)
+The UKC groups its phases into three big stages. Attackers loop back through phases as they move deeper into a network.
 
-The "Command & Control" phase of the UKC combines the efforts an adversary made during the "Weaponization" stage of the UKC to establish communications between the adversary and target system. An adversary can establish command and control of a target system to achieve its action on objectives. For example, the adversary can:
+```mermaid
+flowchart LR
+    A[IN<br/>Initial Foothold] --> B[THROUGH<br/>Network Propagation]
+    B --> C[OUT<br/>Action on Objectives]
+    B -. new system, repeat .-> A
+```
 
-Execute commands.
-Steal data, credentials and other information.
-Use the controlled server to pivot to other systems on the network.
-Pivoting (MITRE Tactic TA0008)
+| Stage | Phases (MITRE tactic) |
+|---|---|
+| **In** | Reconnaissance (TA0043), Weaponization, Social Engineering (TA0001), Exploitation (TA0002), Persistence (TA0003), Defence Evasion (TA0005), Command & Control (TA0011), Pivoting (TA0008) |
+| **Through** | Pivoting (TA0008), Discovery (TA0007), Privilege Escalation (TA0004), Execution (TA0002), Credential Access (TA0006), Lateral Movement (TA0008) |
+| **Out** | Collection (TA0009), Exfiltration (TA0010), Impact (TA0040), Objectives |
 
-"Pivoting" is the technique an adversary uses to reach other systems within a network that are not otherwise accessible (for example, they are not exposed to the internet). There are often many systems in a network that are not directly reachable and often contain valuable data or have weaker security.
+---
 
-For example, an adversary can gain access to a web server that is publically accessible to attack other systems that are within the same network (but are not accessible via the internet).
- 
+## Phase 1: In (Initial Foothold)
 
-Pivoting (MITRE Tactic TA0008)
-Once the attacker has access to the system, they would use it as their staging site and a tunnel between their command operations and the victim’s network. The system would also be used as the distribution point for all malware and backdoors at later stages.
+### Reconnaissance (MITRE Tactic TA0043)
 
-Discovery (MITRE Tactic TA0007)
-The adversary would uncover information about the system and the network it is connected to. Within this stage, the knowledge base would be built from the active user accounts, the permissions granted, applications and software in use, web browser activity, files, directories and network shares, and system configurations.
+Techniques an adversary uses to **gather information** about their target, through **passive and active** recon. This info is used all through the later stages (e.g. initial foothold).
 
-Privilege Escalation (MITRE Tactic TA0004)
-Following their knowledge-gathering, the adversary would try to gain more prominent permissions within the pivot system. They would leverage the information on the accounts present with vulnerabilities and misconfigurations found to elevate their access to one of the following superior levels:
+Info gathered can include:
 
-SYSTEM/ ROOT
-Local Administrator
-A user account with Admin-like access
-A user account with specific access or functions
-Execution (MITRE Tactic TA0002)
-This is where they deploy their malicious code using the pivot system as their host. Remote trojans, C2 scripts, malicious links and scheduled tasks are deployed and created to facilitate a recurring presence on the system and uphold their persistence.
+- **Systems and services** running on the target (useful for weaponisation and exploitation)
+- **Contact/employee lists** for impersonation, social engineering, or phishing
+- **Potential credentials** for later stages like pivoting or initial access
+- **Network topology** and other networked systems that could be pivoted to
 
-Credential Access (MITRE Tactic TA0006)
-Working hand in hand with the Privilege Escalation stage, the adversary would attempt to steal account names and passwords through various methods, including keylogging and credential dumping. This makes them harder to detect during their attack as they would be using legitimate credentials.
+### Weaponization (MITRE Tactic TA0001)
 
-Lateral Movement (MITRE Tactic TA0008)
-With the credentials and elevated privileges, the adversary would seek to move through the network and jump onto other targeted systems to achieve their primary objective. The stealthier the technique used, the bette
-The "Out" goal wraps up the journey of an adversary’s attack on an environment, where they have critical asset access and can fulfil their attack goals. These goals are usually geared toward compromising the confidentiality, integrity and availability (CIA) triad. The tactics to be deployed by an attacker would include:
-Collection (MITRE Tactic TA0009)
-After all the hunting for access and assets, the adversary will be seeking to gather all the valuable data of interest. This, in turn, compromises the confidentiality of the data and would lead to the next attack stage – Exfiltration. The main target sources include drives, browsers, audio, video and email.
+The adversary **sets up the infrastructure** needed for the attack. For example:
 
-Exfiltration (MITRE Tactic TA0010)
-To elevate their compromise, the adversary would seek to steal data, which would be packaged using encryption measures and compression to avoid any detection. The C2 channel and tunnel deployed in the earlier phases will come in handy during this process.
+- A **command and control (C2) server**
+- A system that can **catch reverse shells** and **deliver payloads**
 
-Impact (MITRE Tactic TA0040)
-If the adversary seeks to compromise the integrity and availability of the data assets, they would manipulate, interrupt or destroy these assets. The goal would be to disrupt business and operational processes and may involve removing account access, disk wipes, and data encryption such as ransomware, defacement and denial of service (DoS) attacks.
+> [!NOTE]
+> In the current MITRE ATT&CK framework, TA0001 is *Initial Access*. Setting up attack infrastructure lines up more closely with **Resource Development (TA0042)**. I've kept TA0001 here as it was in the original material.
 
-Objectives
-With all the power and access to the systems and network, the adversary would seek to achieve their strategic goal for the attack. For example, if the attack was financially motivated, they may seek to encrypt files and systems with ransomware and ask for payment to release the data. In other instances, the attacker may seek to damage the reputation of the business, and they would release private and confidential information to the public.
+### Social Engineering (MITRE Tactic TA0001)
+
+Techniques to **manipulate employees** into doing things that help the attack. For example:
+
+- Getting a user to **open a malicious attachment** in a phishing email
+- **Impersonating a web page** so the user enters their credentials
+- **Calling or visiting** the target and impersonating someone:
+  - Pretending to be a user to request a password reset
+  - Pretending to be a utility engineer to get into areas of a site they couldn't before
+
+### Exploitation (MITRE Tactic TA0002)
+
+How an attacker **takes advantage of weaknesses or vulnerabilities**. The UKC defines Exploitation as **abuse of vulnerabilities to perform code execution**. For example:
+
+- Uploading and executing a **reverse shell** to a web application
+- **Interfering with an automated script** on the system to execute code
+- Abusing a **web application vulnerability** to execute code on the system it runs on
+
+### Persistence (MITRE Tactic TA0003)
+
+Short and simple: techniques used to **maintain access** to a system after the initial foothold. For example:
+
+- Creating a **service** on the target that lets the attacker regain access
+- Adding the target to a **C2 server** so commands can be run remotely at any time
+- Leaving **backdoors** that trigger on certain actions (e.g. a reverse shell that runs when a sysadmin logs in)
+
+### Defence Evasion (MITRE Tactic TA0005)
+
+One of the **more valuable** phases. It covers how an adversary **evades defensive measures**, such as:
+
+- Web application firewalls (WAFs)
+- Network firewalls
+- Anti-virus on the target machine
+- Intrusion detection systems (IDS)
+
+This phase is valuable when analysing an attack because it helps form a **response** and, even better, shows the defensive team **how to improve their defences** in future.
+
+### Command & Control (MITRE Tactic TA0011)
+
+Builds on the **Weaponization** stage to **establish communications** between the adversary and the target system, so they can carry out their objectives. With C2, the adversary can:
+
+- **Execute commands**
+- **Steal** data, credentials, and other information
+- Use the controlled server to **pivot** to other systems on the network
+
+### Pivoting (MITRE Tactic TA0008)
+
+The technique an adversary uses to **reach other systems in a network that aren't otherwise accessible** (e.g. not exposed to the internet). Many internal systems aren't directly reachable, and they often hold valuable data or have weaker security.
+
+**Example:** an adversary compromises a **publicly accessible web server**, then uses it to attack other systems on the same internal network that aren't reachable from the internet.
+
+---
+
+## Phase 2: Through (Network Propagation)
+
+### Pivoting (MITRE Tactic TA0008)
+
+Once the attacker has access to the system, they use it as:
+
+- Their **staging site**
+- A **tunnel** between their command operations and the victim's network
+- The **distribution point** for malware and backdoors in later stages
+
+### Discovery (MITRE Tactic TA0007)
+
+The adversary **uncovers information about the system and its network**, building a knowledge base from:
+
+- Active user accounts and the permissions granted
+- Applications and software in use
+- Web browser activity
+- Files, directories, and network shares
+- System configurations
+
+### Privilege Escalation (MITRE Tactic TA0004)
+
+After gathering knowledge, the adversary tries to **gain higher permissions** on the pivot system, using vulnerable accounts and misconfigurations. Target levels:
+
+- **SYSTEM / ROOT**
+- **Local Administrator**
+- A user account with **admin-like access**
+- A user account with **specific access or functions**
+
+### Execution (MITRE Tactic TA0002)
+
+The adversary **deploys malicious code** using the pivot system as the host. Things like:
+
+- Remote trojans
+- C2 scripts
+- Malicious links
+- Scheduled tasks
+
+These keep a **recurring presence** on the system and maintain persistence.
+
+### Credential Access (MITRE Tactic TA0006)
+
+Works hand in hand with Privilege Escalation. The adversary tries to **steal account names and passwords** through methods like:
+
+- **Keylogging**
+- **Credential dumping**
+
+Using legitimate credentials makes them **harder to detect**.
+
+### Lateral Movement (MITRE Tactic TA0008)
+
+With credentials and elevated privileges, the adversary **moves through the network**, jumping onto other targeted systems to reach their primary objective. **The stealthier the technique, the better.**
+
+---
+
+## Phase 3: Out (Action on Objectives)
+
+The **"Out"** stage wraps up the attack. The adversary now has access to **critical assets** and can carry out their goals, usually aimed at compromising the **CIA triad** (Confidentiality, Integrity, Availability).
+
+### Collection (MITRE Tactic TA0009)
+
+The adversary **gathers all the valuable data** they've been hunting for. This compromises **confidentiality** and leads into Exfiltration.
+
+Main target sources: **drives, browsers, audio, video, and email**.
+
+### Exfiltration (MITRE Tactic TA0010)
+
+The adversary **steals the data**, packaging it with **encryption and compression** to avoid detection. The **C2 channel and tunnel** set up earlier come in handy here.
+
+### Impact (MITRE Tactic TA0040)
+
+If the goal is to compromise **integrity and availability**, the adversary will **manipulate, interrupt, or destroy** assets to disrupt business and operations. This may involve:
+
+- Removing account access
+- Disk wipes
+- Data encryption (e.g. **ransomware**)
+- Defacement
+- Denial of Service (**DoS**) attacks
+
+### Objectives
+
+With full power and access, the adversary goes for their **strategic goal**. For example:
+
+| Motivation | What they might do |
+|---|---|
+| **Financial** | Encrypt files and systems with ransomware and demand payment |
+| **Reputational damage** | Leak private and confidential information to the public |
